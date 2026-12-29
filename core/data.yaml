@@ -7,6 +7,14 @@ current:
     cover: /covers/high_output_management.jpg
     kindle: False
     audible: True
+  -
+    title: "User Story Mapping"
+    author: Jeff Patton
+    start: 2026-12-28
+    externalLink: https://www.amazon.com.tr/dp/1491904909
+    cover: /covers/user_story_mapping.jpg
+    kindle: True
+    audible: False
 archive:
   -
     title: "Örümcek Burgacı"
