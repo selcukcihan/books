@@ -1,14 +1,4 @@
-'use client'
-
-import { ResponsiveBar, BarTooltipProps } from "@nivo/bar"
-import { Bookshelf, ChartDatum } from "../core/model"
-
-const TONES = ["#4793AF", "#3F8199", "#367085", "#2E5F70", "#264E5C"]
-
-const getColor = (datum: { value: number | null }) => {
-  const index = Math.min(Math.max((datum.value ?? 1) - 1, 0), TONES.length - 1)
-  return TONES[index]
-}
+import { Bookshelf } from "../core/model"
 
 // Whole-number ticks, at most 4 steps above zero
 const getTicks = (peak: number) => {
@@ -17,58 +7,66 @@ const getTicks = (peak: number) => {
   return Array.from({ length: Math.ceil(top / step) + 1 }, (_, i) => i * step)
 }
 
-const Tooltip = ({ data }: BarTooltipProps<ChartDatum>) => (
-  <div className="rounded-md bg-gray-900 px-3 py-2 text-xs text-white shadow-lg">
-    <div className="font-semibold">{data.label}</div>
-    <div>{`${data.count} ${data.count === 1 ? "book" : "books"} finished`}</div>
-  </div>
-)
+const percent = (value: number, top: number) => `${(value / top) * 100}%`
 
-export default function BooksChart({ bookshelf, className }: { bookshelf: Bookshelf; className?: string }) {
-  const peak = bookshelf.chartData.reduce((acc, item) => Math.max(acc, item.count), 0)
+export default function BooksChart({ bookshelf }: { bookshelf: Bookshelf }) {
+  const data = bookshelf.chartData
+  const peak = data.reduce((acc, item) => Math.max(acc, item.count), 0)
   const ticks = getTicks(peak)
+  const top = ticks[ticks.length - 1]
+
   return (
-    <div className={className}>
-      <ResponsiveBar<ChartDatum>
-        data={bookshelf.chartData}
-        keys={["count"]}
-        indexBy="name"
-        maxValue={ticks[ticks.length - 1]}
-        margin={{ top: 12, right: 8, bottom: 40, left: 32 }}
-        padding={0.35}
-        colors={getColor}
-        colorBy="indexValue"
-        axisBottom={{
-          tickSize: 0,
-          tickPadding: 12,
-        }}
-        axisLeft={{
-          tickSize: 0,
-          tickValues: ticks,
-          tickPadding: 12,
-        }}
-        gridYValues={ticks}
-        theme={{
-          labels: {
-            text: {
-              fontSize: 12,
-              fontWeight: 600,
-            },
-          },
-          grid: {
-            line: {
-              stroke: "#f3f4f6",
-            },
-          },
-        }}
-        tooltip={Tooltip}
-        enableLabel
-        label={({ value }) => (value ? `${value}` : "")}
-        labelSkipHeight={16}
-        labelTextColor="#ffffff"
-        ariaLabel="Books finished per month, last 12 months"
-        barAriaLabel={({ indexValue, value }) => `${indexValue}: ${value} books finished`}
-      />
+    <div className="flex h-56 flex-col md:h-64">
+      <div className="relative min-h-0 flex-1 pl-7">
+        {ticks.map(tick => (
+          <span
+            key={tick}
+            className="absolute left-0 w-5 -translate-y-1/2 text-right text-[11px] leading-none tabular-nums text-faint"
+            style={{ bottom: percent(tick, top) }}
+          >
+            {tick}
+          </span>
+        ))}
+        <div className="absolute bottom-0 left-7 right-0 top-0">
+          {ticks.map(tick => (
+            <div key={tick} className="absolute inset-x-0 border-t border-line" style={{ bottom: percent(tick, top) }} />
+          ))}
+          <div className="absolute inset-0 flex items-end gap-1.5 md:gap-3">
+            {data.map(item => (
+              <div key={item.label} className="group relative flex h-full min-w-0 flex-1 items-end justify-center">
+                <div
+                  className="w-full max-w-[2.5rem] rounded-t-[3px] bg-accent transition-[filter] group-hover:brightness-125"
+                  style={{ height: percent(item.count, top) }}
+                />
+                {item.count > 0 && (
+                  <span
+                    className="absolute inset-x-0 text-center text-[11px] font-medium tabular-nums text-ink"
+                    style={{ bottom: `calc(${percent(item.count, top)} + 4px)` }}
+                  >
+                    {item.count}
+                  </span>
+                )}
+                <span
+                  className="pointer-events-none absolute left-1/2 z-10 hidden -translate-x-1/2 whitespace-nowrap rounded-md border border-line bg-elevated px-2.5 py-1.5 text-xs text-ink shadow-lg group-hover:block"
+                  style={{ bottom: `calc(${percent(item.count, top)} + 26px)` }}
+                >
+                  <span className="block font-medium">{item.label}</span>
+                  {`${item.count} ${item.count === 1 ? "book" : "books"} finished`}
+                </span>
+                <span className="sr-only">{`${item.label}: ${item.count} books finished`}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="flex h-6 items-center gap-1.5 pl-7 md:gap-3">
+        {data.map(item => (
+          <span key={item.label} className="flex-1 text-center text-[11px] whitespace-nowrap text-muted" aria-hidden="true">
+            <span className="md:hidden">{item.label.charAt(0)}</span>
+            <span className="hidden md:inline">{item.name}</span>
+          </span>
+        ))}
+      </div>
     </div>
   )
 }

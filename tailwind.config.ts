@@ -1,5 +1,7 @@
 import type { Config } from 'tailwindcss'
 
+const themed = (name: string) => `rgb(var(--${name}) / <alpha-value>)`
+
 const config: Config = {
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -8,6 +10,19 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      colors: {
+        canvas: themed('canvas'),
+        surface: themed('surface'),
+        elevated: themed('elevated'),
+        line: themed('line'),
+        ink: themed('ink'),
+        muted: themed('muted'),
+        faint: themed('faint'),
+        accent: themed('accent'),
+      },
+      fontFamily: {
+        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
+      },
       keyframes: {
         "accordion-down": {
           from: { height: "0" },

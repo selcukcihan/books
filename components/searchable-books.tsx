@@ -1,84 +1,224 @@
 "use client";
 
-import { useState } from "react";
-import { Bookshelf } from "../core/model";
-import Tile from "./tile";
-import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Book } from "../core/model";
+import BookRow from "./book-row";
+import { normalizeText } from "../lib/format";
 
-export const SearchableBooks = ({ bookshelf }: { bookshelf: Bookshelf }) => {
-  const [search, setSearch] = useState("");
-  const [formatFilter, setFormatFilter] = useState("all");
+type Filter = "all" | "print" | "kindle" | "audible";
+type Sort = "newest" | "rating" | "title";
 
-  // Calculate counts for each category
-  const allBooks = [...bookshelf.current, ...bookshelf.archive];
-  const searchFilteredBooks = allBooks.filter((book) => {
-    return (book.title + " " + book.author)
-      .toLowerCase()
-      .includes(search.toLowerCase());
-  });
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "print", label: "Print" },
+  { value: "kindle", label: "Kindle" },
+  { value: "audible", label: "Audible" },
+];
 
-  const counts = {
-    all: searchFilteredBooks.length,
-    "hard-copy": searchFilteredBooks.filter(
-      (book) => !book.kindle && !book.audible
-    ).length,
-    kindle: searchFilteredBooks.filter((book) => book.kindle).length,
-    audible: searchFilteredBooks.filter((book) => book.audible).length,
+const matchesFilter = (book: Book, filter: Filter) => {
+  switch (filter) {
+    case "print":
+      return !book.kindle && !book.audible;
+    case "kindle":
+      return book.kindle;
+    case "audible":
+      return book.audible;
+    default:
+      return true;
+  }
+};
+
+const GRID_COLUMNS = "md:grid-cols-[minmax(0,1fr)_7rem_6rem_7rem_6rem] md:gap-x-6";
+
+export const SearchableBooks = ({ archive }: { archive: Book[] }) => {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [sort, setSort] = useState<Sort>("newest");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName) || target.isContentEditable;
+      if (event.key === "/" && !isTyping) {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const searched = useMemo(() => {
+    const needle = normalizeText(query.trim());
+    return archive.filter(
+      (book) => !needle || normalizeText(`${book.title} ${book.author}`).includes(needle)
+    );
+  }, [archive, query]);
+
+  const counts: Record<Filter, number> = {
+    all: searched.length,
+    print: searched.filter((book) => matchesFilter(book, "print")).length,
+    kindle: searched.filter((book) => matchesFilter(book, "kindle")).length,
+    audible: searched.filter((book) => matchesFilter(book, "audible")).length,
   };
 
-  const formatOptions = [
-    { value: "all", label: `All (${counts.all})` },
-    { value: "hard-copy", label: `Hard copy (${counts["hard-copy"]})` },
-    { value: "kindle", label: `Kindle (${counts.kindle})` },
-    { value: "audible", label: `Audible (${counts.audible})` },
-  ];
-
-  const filteredBooks = searchFilteredBooks.filter((book) => {
-    switch (formatFilter) {
-      case "hard-copy":
-        return !book.kindle && !book.audible;
-      case "kindle":
-        return book.kindle;
-      case "audible":
-        return book.audible;
-      case "all":
+  const visible = useMemo(() => {
+    const filtered = searched.filter((book) => matchesFilter(book, filter));
+    switch (sort) {
+      case "rating":
+        return [...filtered].sort((a, b) => b.rating - a.rating || b.end.getTime() - a.end.getTime());
+      case "title":
+        return [...filtered].sort((a, b) => a.title.localeCompare(b.title, "tr"));
       default:
-        return true;
+        return [...filtered].sort((a, b) => b.end.getTime() - a.end.getTime());
     }
-  });
+  }, [searched, filter, sort]);
+
+  const groups = useMemo(() => {
+    if (sort !== "newest") return [{ year: null, books: visible }];
+    const byYear = new Map<number, Book[]>();
+    for (const book of visible) {
+      const year = book.end.getUTCFullYear();
+      byYear.set(year, [...(byYear.get(year) ?? []), book]);
+    }
+    return Array.from(byYear, ([year, books]) => ({ year, books }));
+  }, [visible, sort]);
+
+  const hasActiveFilters = query !== "" || filter !== "all";
+  const clearFilters = () => {
+    setQuery("");
+    setFilter("all");
+  };
 
   return (
-    <>
-      <div className="mb-8">
-        {/*To remove search for mobile: hidden lg:block */}
-        <div className="flex flex-col md:flex-row">
-          <Input
-            className="rounded-md border border-gray-200 bg-white px-8 py-2 text-base shadow-sm focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary dark:border-gray-800 dark:bg-gray-800 dark:text-gray-50 dark:focus:border-primary dark:focus:ring-primary"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search books by title or author"
-          />
-          <div className="flex flex-row items-center space-x-2 w-48 md:justify-end pt-2 md:pt-0">
-            <Select
-              value={formatFilter}
-              onChange={(e) => setFormatFilter(e.target.value)}
-              options={formatOptions}
+    <section aria-labelledby="library-title">
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-baseline gap-2.5">
+          <h2 id="library-title" className="text-sm font-medium text-muted">
+            Library
+          </h2>
+          <span className="text-sm tabular-nums text-faint">{visible.length}</span>
+        </div>
+        <div className="flex gap-2">
+          <div className="relative min-w-0 flex-1 md:w-64 md:flex-none">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 fill-none stroke-faint"
+              strokeWidth={2}
+              strokeLinecap="round"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  setQuery("");
+                  event.currentTarget.blur();
+                }
+              }}
+              placeholder="Search books"
+              aria-label="Search books by title or author"
+              className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-9 text-sm text-ink placeholder:text-faint outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
             />
+            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-line px-1.5 text-[11px] text-faint">
+              /
+            </kbd>
+          </div>
+          <div className="relative">
+            <select
+              value={sort}
+              onChange={(event) => setSort(event.target.value as Sort)}
+              aria-label="Sort books"
+              className="h-9 appearance-none rounded-lg border border-line bg-surface pl-3 pr-8 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
+            >
+              <option value="newest">Newest first</option>
+              <option value="rating">Highest rated</option>
+              <option value="title">Title A–Z</option>
+            </select>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 fill-none stroke-faint"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
           </div>
         </div>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {filteredBooks.map((book, index) => (
-          <Tile key={index} book={book as any} />
+
+      <div role="group" aria-label="Filter by format" className="mb-6 inline-flex rounded-lg border border-line bg-surface p-0.5">
+        {FILTERS.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={filter === option.value}
+            onClick={() => setFilter(option.value)}
+            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              filter === option.value ? "bg-elevated text-ink shadow-sm" : "text-muted hover:text-ink"
+            }`}
+          >
+            {option.label}
+            <span className="tabular-nums text-faint">{counts[option.value]}</span>
+          </button>
         ))}
       </div>
-      {filteredBooks.length === 0 && (
-        <div className="text-center text-gray-500 dark:text-gray-400 mt-8">
-          No books found, try another search term.
+
+      {visible.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 py-16 text-center">
+          <p className="text-sm text-muted">No books match these filters.</p>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="rounded-md border border-line px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-elevated"
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      ) : (
+        <div>
+          <div
+            aria-hidden="true"
+            className={`hidden border-b border-line py-2 text-xs text-faint md:grid ${GRID_COLUMNS}`}
+          >
+            <span>Title</span>
+            <span>Rating</span>
+            <span>Format</span>
+            <span>Finished</span>
+          </div>
+          {groups.map((group) => {
+            const average = group.books.reduce((sum, book) => sum + book.rating, 0) / group.books.length;
+            return (
+              <div key={group.year ?? "all"}>
+                {group.year !== null && (
+                  <div className="sticky top-14 z-10 flex items-baseline justify-between border-b border-line bg-canvas/85 py-2.5 backdrop-blur-md">
+                    <h3 className="text-sm font-semibold tabular-nums text-ink">{group.year}</h3>
+                    <p className="text-xs tabular-nums text-faint">
+                      {`${group.books.length} ${group.books.length === 1 ? "book" : "books"} · avg ${average.toFixed(1)} / 5`}
+                    </p>
+                  </div>
+                )}
+                <ul className="divide-y divide-line">
+                  {group.books.map((book) => (
+                    <BookRow key={`${book.title}-${book.end.getTime()}`} book={book} />
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       )}
-    </>
+    </section>
   );
 };

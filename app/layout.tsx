@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
+import { Inter } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import { Title } from "../core/meta";
 import { bookshelf } from "../core/db";
 
-const font = Nunito({ subsets: ["latin"] });
+const font = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 const getBook = () =>
   bookshelf.current.length > 0 ? bookshelf.current[0] : bookshelf.archive[0];
@@ -99,7 +99,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={font.className}>
+      <body className={`${font.variable} font-sans`}>
         {children}
         <script
           defer
