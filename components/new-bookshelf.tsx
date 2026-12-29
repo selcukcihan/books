@@ -33,7 +33,7 @@ export function NewBookshelf({ bookshelf }: { bookshelf: Bookshelf }) {
           <h1 className="text-3xl mx-4 font-bold">{`My bookshelf`}</h1>
         </div>
         <div className="my-4 flex flex-col place-items-center">
-          <Accordion type="single" collapsible className="w-full">
+          <Accordion type="single" collapsible defaultValue="reading-progress" className="w-full">
             <AccordionItem value="reading-progress">
               <AccordionTrigger className="text-xl font-bold">{bookshelf.title}</AccordionTrigger>
               <AccordionContent>

@@ -14,10 +14,16 @@ export interface Book extends OngoingBook {
   summary?: string
 }
 
+export type ChartDatum = {
+  name: string
+  label: string
+  count: number
+}
+
 export interface Bookshelf {
   archive: Book[]
   current: OngoingBook[]
-  chartData: { name: string, count: number }[]
+  chartData: ChartDatum[]
   overview: string
   title: string
 }

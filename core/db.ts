@@ -1,51 +1,46 @@
 import { parse } from 'yaml'
 import fs from 'fs'
-import { Bookshelf, Book } from './model'
+import { Bookshelf, Book, ChartDatum } from './model'
+
+const CHART_MONTHS = 12
 
 export const bookshelf = getData()
 
-// This method iterates over chartData and counts the number of books read in the last 6 months
-// It returns an array of { month: string, count: number } objects, ordered by month
-function extractMonthlyCountsForLast6Months (chartData: Book[]) {
-  const TOTAL_MONTHS = 7
+// Counts finished books per month for the last CHART_MONTHS months, oldest first.
+// Books are bucketed by their end month; dates are parsed as UTC, so UTC getters keep them in the right month.
+function extractMonthlyCounts(archive: Book[]): ChartDatum[] {
   const now = new Date()
-  const sixMonthsAgo = new Date(now)
-  sixMonthsAgo.setMonth(now.getMonth() - (TOTAL_MONTHS - 1))
-  const last6Months = []
-  for (let i = 0; i < TOTAL_MONTHS; i++) {
-    const month = new Date(sixMonthsAgo)
-    month.setMonth(sixMonthsAgo.getMonth() + i)
-    last6Months.push({
-      name: month.toLocaleString('default', { month: 'short' }),
-      count: chartData.filter(book => {
-        const bookStart = book.start
-        const bookEnd = book.end || new Date() // If no end date, use current date
-        const monthStart = new Date(month.getFullYear(), month.getMonth(), 1)
-        const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 0)
-        
-        // Check if the book's date range overlaps with this month
-        return bookStart <= monthEnd && bookEnd >= monthStart
-      }).length,
+  const months: ChartDatum[] = []
+  for (let i = CHART_MONTHS - 1; i >= 0; i--) {
+    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1))
+    const year = month.getUTCFullYear()
+    const monthIndex = month.getUTCMonth()
+    const short = month.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })
+    const isFirstOfYear = monthIndex === 0 || i === CHART_MONTHS - 1
+    months.push({
+      name: isFirstOfYear ? `${short} '${String(year).slice(-2)}` : short,
+      label: month.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+      count: archive.filter(book => book.end.getUTCFullYear() === year && book.end.getUTCMonth() === monthIndex).length,
     })
   }
-  return last6Months
+  return months
 }
 
 function monthDiff(d1: Date, d2: Date) {
-  var months;
-  months = (d2.getFullYear() - d1.getFullYear()) * 12;
-  months -= d1.getMonth();
-  months += d2.getMonth();
-  return months <= 0 ? 0 : months;
+  let months = (d2.getUTCFullYear() - d1.getUTCFullYear()) * 12
+  months -= d1.getUTCMonth()
+  months += d2.getUTCMonth()
+  return months <= 0 ? 0 : months
 }
 
-// This method returns a string that tells how many books were read in how many months in total
+// Describes how many books were read in how many months in total, and the average per month
 function getOverview(archive: Book[]) {
   const firstBook = archive[archive.length - 1]
   const months = monthDiff(firstBook.start, new Date())
+  const perMonth = (archive.length / Math.max(months, 1)).toFixed(1)
   return {
     overview: `I've read ${archive.length} books in ${months} months`,
-    title: `Progress Chart (${Math.ceil(archive.length / months)} books / month)`
+    title: `Reading progress (${perMonth} books / month)`
   }
 }
 
@@ -73,7 +68,7 @@ function getData(): Bookshelf {
     audible: !!book.audible,
   }))
   return {
-    chartData: extractMonthlyCountsForLast6Months([...archive, ...current]),
+    chartData: extractMonthlyCounts(archive),
     archive,
     current,
     ...getOverview(archive),
