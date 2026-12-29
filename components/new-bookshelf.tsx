@@ -1,6 +1,5 @@
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion"
 import { Bookshelf } from "../core/model"
-import BooksChart from "./books-chart"
+import ReadingHistory from "./reading-history"
 import { SearchableBooks } from "./searchable-books"
 import NowReading from "./now-reading"
 import Link from "next/link"
@@ -26,45 +25,34 @@ export function NewBookshelf({ bookshelf }: { bookshelf: Bookshelf }) {
       </header>
 
       <main id="top" className="mx-auto max-w-5xl px-4 pb-20 md:px-6">
-        <section className="pb-14 pt-16 md:pb-20 md:pt-24">
+        <section className="pb-10 pt-10 md:pb-12 md:pt-14">
           <p className="mb-4 text-sm font-medium text-accent">Reading log</p>
-          <h1 className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight text-ink md:text-6xl">
+          <h1 className="max-w-3xl text-3xl font-semibold leading-[1.1] tracking-tight text-ink md:text-5xl">
             {bookshelf.overview}
           </h1>
         </section>
 
-        <section aria-label="Reading progress" className="mb-16">
-          <Accordion type="single" collapsible defaultValue="reading-progress">
-            <AccordionItem value="reading-progress" className="border-y border-line">
-              <AccordionTrigger className="py-4 text-sm font-medium text-ink hover:no-underline">
-                {bookshelf.title}
-              </AccordionTrigger>
-              <AccordionContent className="pb-6 pt-1">
-                <div className="rounded-xl border border-line bg-surface p-5 md:p-6">
-                  <BooksChart bookshelf={bookshelf} />
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </section>
-
-        <div className="mb-16">
+        <div className="mb-14">
           <NowReading books={bookshelf.current} />
         </div>
 
         <SearchableBooks archive={bookshelf.archive} />
+
+        <ReadingHistory bookshelf={bookshelf} />
       </main>
 
-      <footer className="mx-auto flex w-full max-w-5xl items-center justify-between border-t border-line px-4 py-6 text-xs text-faint md:px-6">
-        <p>&copy; {`${new Date().getFullYear()}`} Selçuk Cihan</p>
-        <Link
-          href="https://github.com/selcukcihan/books"
-          target="_blank"
-          className="transition-colors hover:text-ink"
-          prefetch={false}
-        >
-          View source on GitHub
-        </Link>
+      <footer className="border-t border-line">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-6 text-xs text-faint md:px-6">
+          <p>&copy; {`${new Date().getFullYear()}`} Selçuk Cihan</p>
+          <Link
+            href="https://github.com/selcukcihan/books"
+            target="_blank"
+            className="transition-colors hover:text-ink"
+            prefetch={false}
+          >
+            View source on GitHub
+          </Link>
+        </div>
       </footer>
     </div>
   )

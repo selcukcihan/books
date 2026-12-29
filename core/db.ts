@@ -2,26 +2,28 @@ import { parse } from 'yaml'
 import fs from 'fs'
 import { Bookshelf, Book, ChartDatum } from './model'
 
-const CHART_MONTHS = 12
-
 export const bookshelf = getData()
 
-// Counts finished books per month for the last CHART_MONTHS months, oldest first.
+// Counts finished books for every month from the first book's start month up to the current month, oldest first.
 // Books are bucketed by their end month; dates are parsed as UTC, so UTC getters keep them in the right month.
 function extractMonthlyCounts(archive: Book[]): ChartDatum[] {
   const now = new Date()
+  const first = new Date(Math.min(...archive.map(book => book.start.getTime())))
   const months: ChartDatum[] = []
-  for (let i = CHART_MONTHS - 1; i >= 0; i--) {
-    const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1))
-    const year = month.getUTCFullYear()
-    const monthIndex = month.getUTCMonth()
-    const short = month.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' })
-    const isFirstOfYear = monthIndex === 0 || i === CHART_MONTHS - 1
+  let year = first.getUTCFullYear()
+  let monthIndex = first.getUTCMonth()
+  while (year < now.getUTCFullYear() || (year === now.getUTCFullYear() && monthIndex <= now.getUTCMonth())) {
     months.push({
-      name: isFirstOfYear ? `${short} '${String(year).slice(-2)}` : short,
-      label: month.toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+      year,
+      month: monthIndex,
+      label: new Date(Date.UTC(year, monthIndex, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' }),
       count: archive.filter(book => book.end.getUTCFullYear() === year && book.end.getUTCMonth() === monthIndex).length,
     })
+    monthIndex++
+    if (monthIndex === 12) {
+      monthIndex = 0
+      year++
+    }
   }
   return months
 }
@@ -37,10 +39,9 @@ function monthDiff(d1: Date, d2: Date) {
 function getOverview(archive: Book[]) {
   const firstBook = archive[archive.length - 1]
   const months = monthDiff(firstBook.start, new Date())
-  const perMonth = (archive.length / Math.max(months, 1)).toFixed(1)
   return {
     overview: `I've read ${archive.length} books in ${months} months`,
-    title: `Reading progress (${perMonth} books / month)`
+    averagePerMonth: archive.length / Math.max(months, 1),
   }
 }
 

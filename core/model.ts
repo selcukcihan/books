@@ -15,7 +15,8 @@ export interface Book extends OngoingBook {
 }
 
 export type ChartDatum = {
-  name: string
+  year: number
+  month: number
   label: string
   count: number
 }
@@ -25,5 +26,5 @@ export interface Bookshelf {
   current: OngoingBook[]
   chartData: ChartDatum[]
   overview: string
-  title: string
+  averagePerMonth: number
 }
