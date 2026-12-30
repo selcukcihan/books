@@ -94,13 +94,10 @@ export const SearchableBooks = ({ bookshelf }: { bookshelf: Bookshelf }) => {
 
   return (
     <section aria-labelledby="library-title">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-baseline gap-2.5">
-          <h2 id="library-title" className="text-sm font-medium text-muted">
-            Library
-          </h2>
-          <span className="text-sm tabular-nums text-faint">{visible.length}</span>
-        </div>
+      <div className="flex items-center justify-end gap-3">
+        <h2 id="library-title" className="sr-only">
+          Library
+        </h2>
         <ReadingHistoryToggle open={history.open} onToggle={history.toggle} />
       </div>
 
