@@ -90,7 +90,7 @@ export default function LibraryControls() {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search books"
               aria-label="Search books by title or author"
-              className="h-9 w-full rounded-lg border border-line bg-canvas pl-8 pr-3 text-sm text-ink placeholder:text-faint outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
+              className="h-9 w-full rounded-lg border border-line bg-canvas pl-8 pr-3 text-base text-ink placeholder:text-faint outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 md:text-sm"
             />
           </div>
 
@@ -128,7 +128,7 @@ export default function LibraryControls() {
                 value={sort}
                 onChange={(event) => setSort(event.target.value as typeof sort)}
                 aria-label="Sort books"
-                className="h-9 w-full appearance-none rounded-lg border border-line bg-canvas pl-3 pr-8 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25"
+                className="h-9 w-full appearance-none rounded-lg border border-line bg-canvas pl-3 pr-8 text-base text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 md:text-sm"
               >
                 {SORTS.map((option) => (
                   <option key={option.value} value={option.value}>

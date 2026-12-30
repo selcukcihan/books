@@ -21,10 +21,6 @@ export default function NowReading({ books }: { books: OngoingBook[] }) {
             >
               <Cover src={book.cover} sizes="80px" className="w-20 shrink-0" />
               <div className="flex min-w-0 flex-col">
-                <span className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-accent">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  In progress
-                </span>
                 <p className="font-semibold leading-snug text-ink transition-colors group-hover:text-accent">{book.title}</p>
                 <p className="mt-1 text-sm text-muted">{book.author}</p>
                 <p className="mt-auto pt-3 text-xs text-faint">{`Started ${formatDate(book.start)} · ${formatType(book)}`}</p>
