@@ -93,15 +93,33 @@ export const SearchableBooks = ({ archive }: { archive: Book[] }) => {
 
   return (
     <section aria-labelledby="library-title">
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-baseline gap-2.5">
-          <h2 id="library-title" className="text-sm font-medium text-muted">
-            Library
-          </h2>
-          <span className="text-sm tabular-nums text-faint">{visible.length}</span>
+      <div className="mb-3 flex items-baseline gap-2.5">
+        <h2 id="library-title" className="text-sm font-medium text-muted">
+          Library
+        </h2>
+        <span className="text-sm tabular-nums text-faint">{visible.length}</span>
+      </div>
+
+      <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div role="group" aria-label="Filter by format" className="grid w-full grid-cols-4 rounded-lg border border-line bg-surface p-0.5 md:inline-flex md:w-auto">
+          {FILTERS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={filter === option.value}
+              onClick={() => setFilter(option.value)}
+              className={`flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                filter === option.value ? "bg-elevated text-ink shadow-sm" : "text-muted hover:text-ink"
+              }`}
+            >
+              {option.label}
+              <span className="tabular-nums text-faint">{counts[option.value]}</span>
+            </button>
+          ))}
         </div>
+
         <div className="flex gap-2">
-          <div className="relative min-w-0 flex-1 md:w-64 md:flex-none">
+          <div className="relative min-w-0 flex-1 md:w-56 md:flex-none">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -154,23 +172,6 @@ export const SearchableBooks = ({ archive }: { archive: Book[] }) => {
             </svg>
           </div>
         </div>
-      </div>
-
-      <div role="group" aria-label="Filter by format" className="mb-6 inline-flex rounded-lg border border-line bg-surface p-0.5">
-        {FILTERS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={filter === option.value}
-            onClick={() => setFilter(option.value)}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              filter === option.value ? "bg-elevated text-ink shadow-sm" : "text-muted hover:text-ink"
-            }`}
-          >
-            {option.label}
-            <span className="tabular-nums text-faint">{counts[option.value]}</span>
-          </button>
-        ))}
       </div>
 
       {visible.length === 0 ? (
