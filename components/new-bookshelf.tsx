@@ -3,6 +3,7 @@ import ReadingHistory from "./reading-history"
 import { SearchableBooks } from "./searchable-books"
 import NowReading from "./now-reading"
 import Link from "next/link"
+import { ThemeToggle } from "./theme-toggle"
 
 export function NewBookshelf({ bookshelf }: { bookshelf: Bookshelf }) {
   return (
@@ -13,14 +14,17 @@ export function NewBookshelf({ bookshelf }: { bookshelf: Bookshelf }) {
             <BookshelfIcon className="h-4 w-4 fill-current" />
             My bookshelf
           </a>
-          <Link
-            href="https://github.com/selcukcihan/books"
-            target="_blank"
-            className="text-xs text-muted transition-colors hover:text-ink"
-            prefetch={false}
-          >
-            GitHub
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link
+              href="https://github.com/selcukcihan/books"
+              target="_blank"
+              className="text-xs text-muted transition-colors hover:text-ink"
+              prefetch={false}
+            >
+              GitHub
+            </Link>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -32,13 +36,13 @@ export function NewBookshelf({ bookshelf }: { bookshelf: Bookshelf }) {
           </h1>
         </section>
 
+        <ReadingHistory bookshelf={bookshelf} />
+
         <div className="mb-14">
           <NowReading books={bookshelf.current} />
         </div>
 
         <SearchableBooks archive={bookshelf.archive} />
-
-        <ReadingHistory bookshelf={bookshelf} />
       </main>
 
       <footer className="border-t border-line">

@@ -3,6 +3,7 @@ import type { Config } from 'tailwindcss'
 const themed = (name: string) => `rgb(var(--${name}) / <alpha-value>)`
 
 const config: Config = {
+  darkMode: 'class',
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',

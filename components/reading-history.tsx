@@ -20,15 +20,15 @@ export default function ReadingHistory({ bookshelf }: { bookshelf: Bookshelf }) 
     .join(" · ")
 
   return (
-    <section aria-labelledby="history-title" className="mt-16 border-t border-line pt-8">
-      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+    <section aria-labelledby="history-title" className="mb-14 max-w-[26rem]">
+      <div className="mb-5 flex flex-col gap-1">
         <h2 id="history-title" className="text-sm font-medium text-muted">
           Reading history
         </h2>
-        <p className="text-xs tabular-nums text-faint">{summary}</p>
+        <p className="text-xs leading-relaxed tabular-nums text-faint">{summary}</p>
       </div>
 
-      <div className="max-w-[26rem]">
+      <div>
         <div className={`${GRID} text-center text-[10px] text-faint`} aria-hidden="true">
           <span />
           {MONTH_INITIALS.map((initial, index) => (
