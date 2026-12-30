@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ChevronDown } from "lucide-react";
 import { Bookshelf } from "../core/model";
 
@@ -12,22 +12,7 @@ const GRID = "grid grid-cols-[2.5rem_repeat(12,minmax(0,1fr))] gap-1.5"
 
 const STORAGE_KEY = "reading-history-open";
 
-export default function ReadingHistory({ bookshelf }: { bookshelf: Bookshelf }) {
-  const data = bookshelf.chartData
-  const years = Array.from(new Set(data.map(item => item.year)))
-  const byMonth = new Map(data.map(item => [`${item.year}-${item.month}`, item]))
-  const busiest = data.reduce((best, item) => (item.count > best.count ? item : best), data[0])
-  const bookCount = bookshelf.archive.length
-  const averagePerMonth = bookshelf.averagePerMonth.toFixed(1)
-  const summary = [
-    `${bookCount} books since ${data[0].label}`,
-    `${averagePerMonth} a month`,
-    busiest.count > 0 ? `best month ${busiest.label} (${busiest.count})` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ")
-  const shortSummary = `${bookCount} ${bookCount === 1 ? "book" : "books"} · ${averagePerMonth}/mo`
-
+export function useReadingHistory() {
   const [open, setOpen] = useState(false)
   const [animate, setAnimate] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -67,44 +52,66 @@ export default function ReadingHistory({ bookshelf }: { bookshelf: Bookshelf }) 
     }
   }
 
-  return (
-    <section aria-labelledby="history-title" className="mb-14 max-w-[26rem]">
-      <button
-        type="button"
-        onClick={toggle}
-        aria-expanded={open}
-        aria-controls="reading-history-panel"
-        className="group flex min-h-[44px] w-full items-center justify-between gap-2 rounded-md py-2.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-      >
-        <span
-          id="history-title"
-          className="text-sm font-medium text-muted transition-colors group-hover:text-ink"
-        >
-          Reading history
-        </span>
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span className="whitespace-nowrap text-xs tabular-nums text-faint">
-            {shortSummary}
-          </span>
-          <ChevronDown
-            aria-hidden="true"
-            className={`h-4 w-4 shrink-0 text-faint transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
-          />
-        </span>
-      </button>
+  return { open, animate, panelRef, toggle }
+}
 
-      <div
-        id="reading-history-panel"
-        ref={panelRef}
-        aria-hidden={!open}
-        className={`grid ${
-          animate
-            ? "transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
-            : "transition-none"
-        } ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-      >
-        <div className="overflow-hidden">
-          <p className="mb-5 pt-1 text-xs leading-relaxed tabular-nums text-faint">{summary}</p>
+export function ReadingHistoryToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-controls="reading-history-panel"
+      className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-md text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+    >
+      Reading history
+      <ChevronDown
+        aria-hidden="true"
+        className={`h-3.5 w-3.5 shrink-0 text-faint transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+      />
+    </button>
+  )
+}
+
+export function ReadingHistoryPanel({
+  bookshelf,
+  open,
+  animate,
+  panelRef,
+}: {
+  bookshelf: Bookshelf
+  open: boolean
+  animate: boolean
+  panelRef: RefObject<HTMLDivElement>
+}) {
+  const data = bookshelf.chartData
+  const years = Array.from(new Set(data.map(item => item.year)))
+  const byMonth = new Map(data.map(item => [`${item.year}-${item.month}`, item]))
+  const busiest = data.reduce((best, item) => (item.count > best.count ? item : best), data[0])
+  const bookCount = bookshelf.archive.length
+  const averagePerMonth = bookshelf.averagePerMonth.toFixed(1)
+  const summary = [
+    `${bookCount} books since ${data[0].label}`,
+    `${averagePerMonth} a month`,
+    busiest.count > 0 ? `best month ${busiest.label} (${busiest.count})` : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+
+  return (
+    <div
+      id="reading-history-panel"
+      ref={panelRef}
+      aria-hidden={!open}
+      className={`grid ${
+        animate
+          ? "transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
+          : "transition-none"
+      } ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+    >
+      <div className="overflow-hidden">
+        <div className="max-w-[26rem] pb-4 pt-1">
+          <p className="mb-5 text-xs leading-relaxed tabular-nums text-faint">{summary}</p>
 
           <div>
             <div className={`${GRID} text-center text-[10px] text-faint`} aria-hidden="true">
@@ -142,6 +149,6 @@ export default function ReadingHistory({ bookshelf }: { bookshelf: Bookshelf }) 
           </div>
         </div>
       </div>
-    </section>
+    </div>
   )
 }

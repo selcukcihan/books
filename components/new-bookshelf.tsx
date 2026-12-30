@@ -1,5 +1,4 @@
 import { Bookshelf } from "../core/model"
-import ReadingHistory from "./reading-history"
 import { SearchableBooks } from "./searchable-books"
 import NowReading from "./now-reading"
 import Link from "next/link"
@@ -35,9 +34,7 @@ export function NewBookshelf({ bookshelf }: { bookshelf: Bookshelf }) {
           <NowReading books={bookshelf.current} />
         </div>
 
-        <ReadingHistory bookshelf={bookshelf} />
-
-        <SearchableBooks archive={bookshelf.archive} />
+        <SearchableBooks bookshelf={bookshelf} />
       </main>
 
       <footer className="border-t border-line">
