@@ -2,57 +2,62 @@ import { Bookshelf } from "../core/model"
 import ReadingHistory from "./reading-history"
 import { SearchableBooks } from "./searchable-books"
 import NowReading from "./now-reading"
+import LibraryControls from "./library-controls"
+import { LibraryProvider } from "./library-state"
 import Link from "next/link"
 import { ThemeToggle } from "./theme-toggle"
 
 export function NewBookshelf({ bookshelf }: { bookshelf: Bookshelf }) {
   return (
-    <div className="min-h-screen bg-canvas text-ink antialiased">
-      <header className="sticky top-0 z-40 h-14 border-b border-line bg-canvas/85 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-4 md:px-6">
-          <a href="#top" className="flex items-center gap-2.5 text-sm font-medium text-ink">
-            <BookshelfIcon className="h-4 w-4 fill-current" />
-            My bookshelf
-          </a>
-          <div className="flex items-center gap-3">
+    <LibraryProvider archive={bookshelf.archive}>
+      <div className="min-h-screen bg-canvas text-ink antialiased">
+        <header className="sticky top-0 z-40 h-14 border-b border-line bg-canvas/85 backdrop-blur-md">
+          <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-4 md:px-6">
+            <a href="#top" className="flex items-center gap-2.5 text-sm font-medium text-ink">
+              <BookshelfIcon className="h-4 w-4 fill-current" />
+              My bookshelf
+            </a>
+            <div className="relative flex items-center gap-3">
+              <Link
+                href="https://github.com/selcukcihan/books"
+                target="_blank"
+                className="text-xs text-muted transition-colors hover:text-ink"
+                prefetch={false}
+              >
+                GitHub
+              </Link>
+              <LibraryControls />
+              <ThemeToggle />
+              <ReadingHistory bookshelf={bookshelf} />
+            </div>
+          </div>
+        </header>
+
+        <main id="top" className="mx-auto max-w-5xl px-4 pb-20 pt-10 md:px-6 md:pt-14">
+          <h1 className="sr-only">My bookshelf</h1>
+
+          <div className="mb-14">
+            <NowReading books={bookshelf.current} />
+          </div>
+
+          <SearchableBooks />
+        </main>
+
+        <footer className="border-t border-line">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-6 text-xs text-faint md:px-6">
+            <p>&copy; {`${new Date().getFullYear()}`} Selçuk Cihan</p>
             <Link
               href="https://github.com/selcukcihan/books"
               target="_blank"
-              className="text-xs text-muted transition-colors hover:text-ink"
+              className="transition-colors hover:text-ink"
               prefetch={false}
             >
-              GitHub
+              View source on GitHub
             </Link>
-            <ThemeToggle />
-            <ReadingHistory bookshelf={bookshelf} />
           </div>
-        </div>
-      </header>
-
-      <main id="top" className="mx-auto max-w-5xl px-4 pb-20 pt-10 md:px-6 md:pt-14">
-        <h1 className="sr-only">My bookshelf</h1>
-
-        <div className="mb-14">
-          <NowReading books={bookshelf.current} />
-        </div>
-
-        <SearchableBooks bookshelf={bookshelf} />
-      </main>
-
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-6 text-xs text-faint md:px-6">
-          <p>&copy; {`${new Date().getFullYear()}`} Selçuk Cihan</p>
-          <Link
-            href="https://github.com/selcukcihan/books"
-            target="_blank"
-            className="transition-colors hover:text-ink"
-            prefetch={false}
-          >
-            View source on GitHub
-          </Link>
-        </div>
-      </footer>
-    </div>
+        </footer>
+      </div>
+    </LibraryProvider>
   )
 }
 

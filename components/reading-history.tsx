@@ -49,7 +49,7 @@ export default function ReadingHistory({ bookshelf }: { bookshelf: Bookshelf }) 
     .join(" · ")
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef}>
       <button
         ref={buttonRef}
         type="button"
