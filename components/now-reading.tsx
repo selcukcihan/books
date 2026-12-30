@@ -1,6 +1,6 @@
 import { OngoingBook } from "../core/model"
 import { formatDate, formatType } from "../lib/format"
-import { Cover } from "./book-row"
+import { Cover } from "./book-card"
 
 export default function NowReading({ books }: { books: OngoingBook[] }) {
   if (books.length === 0) return null

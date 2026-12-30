@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Book } from "../core/model";
-import BookRow from "./book-row";
+import BookCard from "./book-card";
 import { normalizeText } from "../lib/format";
 
 type Filter = "all" | "print" | "kindle" | "audible";
@@ -27,8 +27,6 @@ const matchesFilter = (book: Book, filter: Filter) => {
       return true;
   }
 };
-
-const GRID_COLUMNS = "md:grid-cols-[minmax(0,1fr)_7rem_6rem_7rem_6rem] md:gap-x-6";
 
 export const SearchableBooks = ({ archive }: { archive: Book[] }) => {
   const [query, setQuery] = useState("");
@@ -189,15 +187,6 @@ export const SearchableBooks = ({ archive }: { archive: Book[] }) => {
         </div>
       ) : (
         <div>
-          <div
-            aria-hidden="true"
-            className={`hidden border-b border-line py-2 text-xs text-faint md:grid ${GRID_COLUMNS}`}
-          >
-            <span>Title</span>
-            <span>Rating</span>
-            <span>Format</span>
-            <span>Finished</span>
-          </div>
           {groups.map((group) => {
             const average = group.books.reduce((sum, book) => sum + book.rating, 0) / group.books.length;
             return (
@@ -210,9 +199,9 @@ export const SearchableBooks = ({ archive }: { archive: Book[] }) => {
                     </p>
                   </div>
                 )}
-                <ul className="divide-y divide-line">
+                <ul className="grid grid-cols-1 gap-3 pb-6 pt-4 sm:grid-cols-2 lg:grid-cols-3">
                   {group.books.map((book) => (
-                    <BookRow key={`${book.title}-${book.end.getTime()}`} book={book} />
+                    <BookCard key={`${book.title}-${book.end.getTime()}`} book={book} />
                   ))}
                 </ul>
               </div>
