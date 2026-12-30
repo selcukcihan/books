@@ -1,4 +1,5 @@
 import { Bookshelf } from "../core/model"
+import ReadingHistory from "./reading-history"
 import { SearchableBooks } from "./searchable-books"
 import NowReading from "./now-reading"
 import Link from "next/link"
@@ -23,6 +24,7 @@ export function NewBookshelf({ bookshelf }: { bookshelf: Bookshelf }) {
               GitHub
             </Link>
             <ThemeToggle />
+            <ReadingHistory bookshelf={bookshelf} />
           </div>
         </div>
       </header>

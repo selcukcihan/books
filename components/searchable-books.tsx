@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Book, Bookshelf } from "../core/model";
 import BookCard from "./book-card";
-import { ReadingHistoryPanel, ReadingHistoryToggle, useReadingHistory } from "./reading-history";
 import { normalizeText } from "../lib/format";
 
 type Filter = "all" | "print" | "kindle" | "audible";
@@ -35,7 +34,6 @@ export const SearchableBooks = ({ bookshelf }: { bookshelf: Bookshelf }) => {
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("newest");
   const searchRef = useRef<HTMLInputElement>(null);
-  const history = useReadingHistory();
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -94,19 +92,9 @@ export const SearchableBooks = ({ bookshelf }: { bookshelf: Bookshelf }) => {
 
   return (
     <section aria-labelledby="library-title">
-      <div className="flex items-center justify-end gap-3">
-        <h2 id="library-title" className="sr-only">
-          Library
-        </h2>
-        <ReadingHistoryToggle open={history.open} onToggle={history.toggle} />
-      </div>
-
-      <ReadingHistoryPanel
-        bookshelf={bookshelf}
-        open={history.open}
-        animate={history.animate}
-        panelRef={history.panelRef}
-      />
+      <h2 id="library-title" className="sr-only">
+        Library
+      </h2>
 
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div role="group" aria-label="Filter by format" className="grid w-full grid-cols-4 rounded-lg border border-line bg-surface p-0.5 md:inline-flex md:w-auto">

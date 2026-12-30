@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { ChevronDown } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { BarChart3 } from "lucide-react";
 import { Bookshelf } from "../core/model";
 
 const LEVELS = ["bg-elevated", "bg-accent/30", "bg-accent/60", "bg-accent"]
@@ -10,80 +10,30 @@ const MONTH_INITIALS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "
 
 const GRID = "grid grid-cols-[2.5rem_repeat(12,minmax(0,1fr))] gap-1.5"
 
-const STORAGE_KEY = "reading-history-open";
-
-export function useReadingHistory() {
+export default function ReadingHistory({ bookshelf }: { bookshelf: Bookshelf }) {
   const [open, setOpen] = useState(false)
-  const [animate, setAnimate] = useState(false)
-  const panelRef = useRef<HTMLDivElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    try {
-      if (localStorage.getItem(STORAGE_KEY) === "true") {
-        setOpen(true)
+    if (!open) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false)
+        buttonRef.current?.focus()
       }
-    } catch {
-      // Ignore storage failures (private mode, blocked storage).
     }
-
-    // Enable transitions only after the initial (possibly open) state has painted,
-    // so a saved-open panel does not animate in on load.
-    let innerFrame = 0
-    const outerFrame = requestAnimationFrame(() => {
-      innerFrame = requestAnimationFrame(() => setAnimate(true))
-    })
+    document.addEventListener("pointerdown", onPointerDown)
+    document.addEventListener("keydown", onKeyDown)
     return () => {
-      cancelAnimationFrame(outerFrame)
-      cancelAnimationFrame(innerFrame)
+      document.removeEventListener("pointerdown", onPointerDown)
+      document.removeEventListener("keydown", onKeyDown)
     }
-  }, [])
-
-  useEffect(() => {
-    panelRef.current?.toggleAttribute("inert", !open)
   }, [open])
 
-  const toggle = () => {
-    const next = !open
-    setOpen(next)
-    try {
-      localStorage.setItem(STORAGE_KEY, String(next))
-    } catch {
-      // Ignore storage failures (private mode, blocked storage).
-    }
-  }
-
-  return { open, animate, panelRef, toggle }
-}
-
-export function ReadingHistoryToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={open}
-      aria-controls="reading-history-panel"
-      className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-md text-xs font-medium text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
-    >
-      Reading history
-      <ChevronDown
-        aria-hidden="true"
-        className={`h-3.5 w-3.5 shrink-0 text-faint transition-transform duration-200 motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
-      />
-    </button>
-  )
-}
-
-export function ReadingHistoryPanel({
-  bookshelf,
-  open,
-  animate,
-  panelRef,
-}: {
-  bookshelf: Bookshelf
-  open: boolean
-  animate: boolean
-  panelRef: RefObject<HTMLDivElement>
-}) {
   const data = bookshelf.chartData
   const years = Array.from(new Set(data.map(item => item.year)))
   const byMonth = new Map(data.map(item => [`${item.year}-${item.month}`, item]))
@@ -99,19 +49,34 @@ export function ReadingHistoryPanel({
     .join(" · ")
 
   return (
-    <div
-      id="reading-history-panel"
-      ref={panelRef}
-      aria-hidden={!open}
-      className={`grid ${
-        animate
-          ? "transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none"
-          : "transition-none"
-      } ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
-    >
-      <div className="overflow-hidden">
-        <div className="max-w-[26rem] pb-4 pt-1">
-          <p className="mb-5 text-xs leading-relaxed tabular-nums text-faint">{summary}</p>
+    <div ref={containerRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen(current => !current)}
+        aria-label="Reading history"
+        title="Reading history"
+        aria-expanded={open}
+        aria-controls="reading-history-popover"
+        aria-haspopup="dialog"
+        className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
+          open ? "bg-elevated text-ink" : "text-muted hover:bg-elevated hover:text-ink"
+        }`}
+      >
+        <BarChart3 className="h-4 w-4" aria-hidden="true" />
+      </button>
+
+      {open && (
+        <div
+          id="reading-history-popover"
+          role="dialog"
+          aria-label="Reading history"
+          className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw_-_2rem)] rounded-xl border border-line bg-surface p-4 shadow-2xl shadow-black/20 md:w-[22rem]"
+        >
+          <div className="mb-4">
+            <h2 className="text-sm font-semibold text-ink">Reading history</h2>
+            <p className="mt-1 text-xs leading-relaxed tabular-nums text-faint">{summary}</p>
+          </div>
 
           <div>
             <div className={`${GRID} text-center text-[10px] text-faint`} aria-hidden="true">
@@ -148,7 +113,7 @@ export function ReadingHistoryPanel({
             <span>More</span>
           </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }
