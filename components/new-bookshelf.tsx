@@ -28,19 +28,14 @@ export function NewBookshelf({ bookshelf }: { bookshelf: Bookshelf }) {
         </div>
       </header>
 
-      <main id="top" className="mx-auto max-w-5xl px-4 pb-20 md:px-6">
-        <section className="pb-10 pt-10 md:pb-12 md:pt-14">
-          <p className="mb-4 text-sm font-medium text-accent">Reading log</p>
-          <h1 className="max-w-3xl text-3xl font-semibold leading-[1.1] tracking-tight text-ink md:text-5xl">
-            {bookshelf.overview}
-          </h1>
-        </section>
-
-        <ReadingHistory bookshelf={bookshelf} />
+      <main id="top" className="mx-auto max-w-5xl px-4 pb-20 pt-10 md:px-6 md:pt-14">
+        <h1 className="sr-only">My bookshelf</h1>
 
         <div className="mb-14">
           <NowReading books={bookshelf.current} />
         </div>
+
+        <ReadingHistory bookshelf={bookshelf} />
 
         <SearchableBooks archive={bookshelf.archive} />
       </main>
